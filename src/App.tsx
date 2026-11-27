@@ -15,7 +15,7 @@ function Phone() {
 function Map() {
   const nav = useNav()
   const groups = [...new Set(Object.values(SCREENS).map((s) => s.group))]
-  const cotas: [CotaStatus, string][] = [['nao', 'Não contemplada'], ['contemplada', 'Contemplada'], ['flex', 'Plano flex']]
+  const cotas: [CotaStatus, string][] = [['nao', 'Não contemplada'], ['contemplada', 'Contemplada']]
   return (
     <aside className="map">
       <h2>Mapa de telas</h2>

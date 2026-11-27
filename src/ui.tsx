@@ -50,6 +50,26 @@ const P: Record<string, ReactNode> = {
   money: <><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M6 10v4M18 10v4" /><circle cx="12" cy="12" r="2.5" /></>,
   card: <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></>,
   barcode: <path d="M4 5v14M8 5v14M12 5v14M16 5v14M20 5v14" />,
+  export: <path d="M12 15V4m-4 4 4-4 4 4M5 13v6h14v-6" />,
+  thumbUp: <path d="M7 11v9H4v-9h3Zm0 0 4-7a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7" />,
+  thumbDown: <path d="M7 13V4H4v9h3Zm0 0 4 7a2 2 0 0 0 2-2v-4h5a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 16.8 4H7" />,
+  clover: <path d="M12 12c-3-3-3-7 0-7s3 4 0 7Zm0 0c3-3 7-3 7 0s-4 3-7 0Zm0 0c3 3 3 7 0 7s-3-4 0-7Zm0 0c-3 3-7 3-7 0s4-3 7 0Z" />,
+  clipCheck: <><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M9 13l2 2 4-4" /></>,
+  docSearch: <><path d="M4 6h12v8" /><path d="M4 6v10h7" /><circle cx="16" cy="16" r="3" /><path d="m18.5 18.5 2 2" /></>,
+  key: <><circle cx="6" cy="12" r="3" /><path d="M9 12h12M17 12v3M20 12v2" /></>,
+  laptop: <><rect x="5" y="5" width="14" height="10" rx="1" /><path d="M3 19h18" /></>,
+  mobile: <><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 18h2" /></>,
+  redo: <path d="M4 18v-4a4 4 0 0 1 4-4h12m-4-4 4 4-4 4" />,
+  sort: <path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4M5 12h14" />,
+  award: <><path d="M12 3v4M9 7h6l-1 4h-4Z" /><path d="M6 21v-6h4v6M10 21v-9h4v9M14 21v-4h4v4M4 21h16" /></>,
+  caret: <path d="M7 10l5 5 5-5Z" fill="currentColor" />,
+  collapse: <path d="m7 4 5 5 5-5M7 20l5-5 5 5" />,
+  chevU: <path d="m6 15 6-6 6 6" />,
+  cardswap: <><path d="M14 6H6a2 2 0 0 0-2 2v6" /><path d="m11 3 3 3-3 3" /><rect x="10" y="12" width="10" height="8" rx="1" /></>,
+  calendarPlus: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" /></>,
+  trend: <path d="m4 18 6-6 4 4 6-8m-5 0h5v5" />,
+  percent: <><path d="M19 5 5 19" /><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /></>,
+  pencil: <path d="M4 20h4L19 9l-4-4L4 16v4Zm10-14 4 4M4 22h16" />,
   pix: <path d="m12 3 4 4-4 4-4-4 4-4Zm0 10 4 4-4 4-4-4 4-4Zm-9-1 3-3m12 0 3 3-3 3M6 15l-3-3" />,
 }
 export function Icon({ n, size = 24, color }: { n: string; size?: number; color?: string }) {
@@ -195,12 +215,49 @@ export function useFlag(initial = false): [boolean, () => void, () => void] {
 }
 
 /** Info page (Título + texto rico + botão Voltar opcional) */
-export function InfoPage({ title, children, close = true, cta }: { title: string; children: ReactNode; close?: boolean; cta?: ReactNode }) {
+export function InfoPage({ title, children, close = true, cta, share }: { title: string; children: ReactNode; close?: boolean; cta?: ReactNode; share?: boolean }) {
+  const nav = useNav()
   return (
     <Screen footer={cta}>
-      <AppBar onClose={close} />
+      <AppBar onClose={close} right={share ? <button className="iconbtn" aria-label="Compartilhar" onClick={() => nav.toast('Compartilhar (protótipo)')}><Icon n="export" /></button> : undefined} />
       <h1 className="display" style={{ paddingBottom: 12 }}>{title}</h1>
       <div className="richtext">{children}</div>
     </Screen>
+  )
+}
+
+export function Dialog({ title, text, onCancel, onConfirm, confirm = 'Confirmar', cancel = 'Cancelar' }: { title: string; text: string; onCancel: () => void; onConfirm: () => void; confirm?: string; cancel?: string }) {
+  return (
+    <div className="dialog-scrim" onClick={onCancel}>
+      <div className="dialog" onClick={(e) => e.stopPropagation()}>
+        <h3>{title}</h3>
+        <p>{text}</p>
+        <div className="da">
+          <button className="btn text" onClick={onCancel}>{cancel}</button>
+          <button className="btn primary" onClick={onConfirm}>{confirm}</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function Seg<T extends string>({ value, onChange, options, three }: { value: T; onChange: (v: T) => void; options: [T, string][]; three?: boolean }) {
+  return (
+    <div className={three ? 'seg3' : 'seg2'}>
+      {options.map(([k, l]) => <button key={k} className={value === k ? 'on' : ''} onClick={() => onChange(k)}>{l}</button>)}
+    </div>
+  )
+}
+
+export function Feedback() {
+  const nav = useNav()
+  return (
+    <>
+      <div style={{ padding: '16px 16px 0', fontWeight: 700 }}>Essas informações foram úteis?</div>
+      <div className="fb">
+        <button onClick={() => nav.toast('Obrigado pelo retorno!')}><Icon n="thumbUp" size={20} /> Sim</button>
+        <button onClick={() => nav.toast('Obrigado pelo retorno!')}><Icon n="thumbDown" size={20} /> Não</button>
+      </div>
+    </>
   )
 }
